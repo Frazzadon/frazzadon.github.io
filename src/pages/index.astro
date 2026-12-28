@@ -2,8 +2,32 @@
 import Layout from '../Layout.astro';
 import {sitePath} from '../sitePath';
 import Feed from '../Feed.astro';
+import {Pause, Play, Maximize, X, ArrowDown} from 'lucide-astro';
 ---
-<Layout title="Home">
-<div class="hero"><img src={sitePath('/waves.webp')} alt=""/><div><h1>Hey, I’m <span>Fraser.</span></h1><p>I try to be funny online, and write<br/> about what I learn along the way.</p></div></div>
+<Layout title="Home" home>
+<div class="hero">
+  <div class="painting">
+    <img src={sitePath('/indigo.webp')} alt="Indigo, by Fraser. A deep violet comet trails streaks of cobalt across ivory and charcoal brushwork." width="1568" height="1177" fetchpriority="high"/>
+    <canvas width="1568" height="1177" aria-hidden="true"></canvas>
+  </div>
+  <div class="intro">
+    <h1>Hey, I’m <em>Fraser.</em></h1>
+    <p>I try to be funny online, and write<br/> about what I learn along the way.</p>
+  </div>
+  <div class="hero-base">
+    <span class="caption"><i>Indigo</i><span>Atmospheric entry</span></span>
+    <a class="scroll" href="#latest">Scroll <ArrowDown size={22} stroke-width={1.3}/></a>
+    <div class="controls" hidden>
+      <button id="motion" aria-label="Pause animation"><Pause size={15} fill="currentColor"/><Play size={15} fill="currentColor"/></button>
+      <button id="view" aria-label="View full painting" aria-haspopup="dialog" title="View full painting"><Maximize size={18}/></button>
+    </div>
+  </div>
+</div>
+<dialog aria-label="Indigo — Atmospheric entry"><button aria-label="Close painting" autofocus><X size={20}/></button></dialog>
+<div id="latest">
 <Feed games home/><Feed home/>
+</div>
 </Layout>
+<script>
+  import '../indigo/animate.js';
+</script>
