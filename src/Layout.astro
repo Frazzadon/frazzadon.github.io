@@ -1,0 +1,19 @@
+---
+import '@fontsource-variable/space-grotesk';
+import '@fontsource-variable/inter';
+import './style.css';
+const {title}=Astro.props;
+---
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>{title} · Fraser</title><link rel="icon" href="/mark.svg"/>
+</head><body>
+<header><a href="/" class="brand"><img width="34" src="/mark.svg" alt=""/>Fraser</a>
+<nav>{['Home','Games','Blog','About'].map(label=>{
+const url=label==='Home'?'/':`/${label.toLowerCase()}/`;
+return <a href={url} aria-current={(url==='/'?Astro.url.pathname==='/':Astro.url.pathname.startsWith(url))?'page':undefined}>{label}</a>})}</nav>
+</header>
+<main><slot/></main>
+<footer>© {new Date().getFullYear()} Fraser</footer>
+</body></html>

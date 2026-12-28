@@ -1,0 +1,17 @@
+---
+import Layout from '../../Layout.astro';
+import {getCollection,render} from 'astro:content';
+export async function getStaticPaths(){
+ return [...await getCollection('games'),...await getCollection('blog')].map(entry=>({params:{section:entry.collection,id:entry.id},props:{entry}}));
+}
+const {entry}=Astro.props;
+const {data,collection}=entry;
+const {Content}=await render(entry);
+---
+<Layout title={data.title}><article>
+<a href={`/${collection}/`}>← Back to {collection}</a>
+<h1>{data.title}</h1>
+<small>{data.tag}</small> · {data.date.toLocaleDateString('en-US',{dateStyle:'long',timeZone:'UTC'})}
+{'cover' in data && <img alt="" src={data.cover}/>}
+{'play' in data && data.play && <a class="play" href={data.play}>Play game ↗</a>}
+<Content/></article></Layout>

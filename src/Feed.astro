@@ -1,0 +1,15 @@
+---
+import {ArrowRight,ArrowUpRight,Gamepad2,NotebookPen} from 'lucide-astro';
+import {getCollection} from 'astro:content';
+const {games=false,home=false}=Astro.props;
+const all=games?await getCollection('games'):await getCollection('blog');
+const items=all.sort((a,b)=>b.data.date.valueOf()-a.data.date.valueOf()).slice(0,home?3:undefined);
+const Heading=home?'h2':'h1';
+---
+<section>
+<div class="heading"><Heading>{games?<Gamepad2/>:<NotebookPen/>}{games?(home?'Latest games':'Games'):(home?'Latest posts':'Blog')}</Heading>
+{home&&<a href={games?'/games/':'/blog/'}>View all {games?'games':'posts'} <ArrowRight size={17}/></a>}</div>
+<div class={games?'grid':'list'}>{items.map(({id,data,collection})=><a class="entry" href={`/${collection}/${id}/`}>
+{'cover' in data?<img src={data.cover} alt=""/>:<time>{data.date.toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'})}</time>}
+<div class="details"><strong>{data.title}</strong><small>{data.tag}</small><ArrowUpRight size={19}/></div>
+</a>)}</div></section>
