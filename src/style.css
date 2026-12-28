@@ -36,9 +36,6 @@ body::before {
 a {
   color: inherit;
   text-decoration: none;
-}
-a,
-button {
   transition:
     color 0.2s,
     background-color 0.2s;
@@ -51,9 +48,7 @@ nav,
 footer,
 .heading,
 .details,
-.hero-base,
 .caption,
-.controls,
 .heading a,
 .list a,
 .brand {
@@ -62,7 +57,6 @@ footer,
 }
 header,
 footer,
-.hero-base,
 .heading {
   justify-content: space-between;
 }
@@ -180,22 +174,18 @@ h2,
   word-spacing: 0.05em;
   white-space: nowrap;
 }
-.hero-base {
+.caption {
   position: absolute;
   bottom: clamp(24px, 5vh, 64px);
   left: var(--edge);
-  right: var(--edge);
   z-index: 1;
   text-shadow: 0 2px 9px #08071e;
-}
-.caption {
   gap: 16px;
 }
 .caption i {
   font: 30px var(--hand);
 }
 .caption span,
-.scroll,
 .heading a,
 footer,
 article > a:first-child {
@@ -214,69 +204,6 @@ article > a:first-child {
   width: 36px;
   height: 1px;
   background: #fffc;
-}
-.scroll {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  display: grid;
-  justify-items: center;
-  gap: 10px;
-  font-size: 10px;
-  letter-spacing: 0.24em;
-}
-.scroll svg {
-  transition: transform 0.25s;
-}
-.scroll:hover svg {
-  transform: translateY(5px);
-}
-.controls {
-  gap: 12px;
-}
-[hidden],
-#motion.paused svg:first-child,
-#motion:not(.paused) svg:last-child {
-  display: none;
-}
-button {
-  border: 1px solid #ffffff80;
-  border-radius: 50%;
-  background: #0f0d2436;
-  color: white;
-  cursor: pointer;
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  backdrop-filter: blur(6px);
-}
-button:hover {
-  background: #ffffff40;
-}
-dialog {
-  max-width: none;
-  max-height: none;
-  width: 100%;
-  height: 100%;
-  background: #0b0a12;
-  padding: 0;
-  border: 0;
-  overflow: hidden;
-}
-dialog button {
-  position: absolute;
-  z-index: 1;
-  top: 24px;
-  right: 24px;
-}
-dialog .painting :is(img, canvas) {
-  object-fit: contain;
-  object-position: center;
-  animation: none;
-}
-html:has(dialog[open]) {
-  overflow: hidden;
 }
 section,
 footer {
@@ -413,7 +340,7 @@ footer {
   .caption span {
     display: none;
   }
-  .hero-base {
+  .caption {
     bottom: 32px;
   }
 }
@@ -427,13 +354,6 @@ footer {
   }
   .brand {
     font-size: 32px;
-  }
-  .controls {
-    gap: 7px;
-  }
-  button {
-    width: 40px;
-    height: 40px;
   }
   .heading {
     margin-bottom: 22px;

@@ -2,16 +2,12 @@ import studio from "./studio.js";
 import oil from "./oil.wgsl?raw";
 import wake from "./wake.wgsl?raw";
 
-const hero = document.querySelector(".hero");
-const painting = hero.querySelector(".painting");
+const painting = document.querySelector(".painting");
 const image = painting.querySelector("img");
 let canvas = painting.querySelector("canvas");
-const motion = hero.querySelector("#motion");
-const dialog = document.querySelector("dialog");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const frame = new Float32Array(20);
 frame.set([canvas.width, canvas.height, 0, 1], 16);
-let paused = reduced.matches;
 let visible = true;
 let artist, last, request;
 
@@ -27,11 +23,7 @@ function draw(ms) {
 function sync() {
   cancelAnimationFrame(request);
   last = 0;
-  motion.ariaLabel = motion.title = paused
-    ? "Play animation"
-    : "Pause animation";
-  motion.classList.toggle("paused", paused);
-  const playing = visible && !paused && !document.hidden;
+  const playing = visible && !reduced.matches && !document.hidden;
   painting.classList.toggle("playing", playing);
   if (artist && playing) request = requestAnimationFrame(draw);
 }
@@ -67,26 +59,12 @@ async function start(attempt = 0) {
   }
 }
 
-motion.onclick = () => {
-  paused = !paused;
-  sync();
-};
 document.addEventListener("visibilitychange", sync);
-reduced.addEventListener("change", () => {
-  paused = reduced.matches;
-  sync();
-});
+reduced.addEventListener("change", sync);
 new IntersectionObserver(([entry]) => {
   visible = entry.isIntersecting;
   sync();
 }).observe(painting);
 
-hero.querySelector("#view").onclick = () => {
-  dialog.append(painting);
-  dialog.showModal();
-};
-dialog.querySelector("button").onclick = () => dialog.close();
-dialog.onclose = () => hero.prepend(painting);
-hero.querySelector(".controls").hidden = false;
 sync();
 start();
