@@ -5,7 +5,7 @@
 }
 :root {
   --display: "Space Grotesk Variable", sans-serif;
-  --hand: 'Fraser Notes', var(--display);
+  --hand: 'Fraser Notes', 'Inter Variable', sans-serif;
   --bg: #090a1c;
   --ink: #f2f4f7;
   --green: #65e3c3;
@@ -35,9 +35,9 @@ body {
   width: min(1080px, 91%);
   background: var(--bg);
   color: var(--ink);
-  font:
-    16px "Inter Variable",
-    sans-serif;
+  font: 400 24px/1.35 var(--hand);
+  letter-spacing: 0.025em;
+  word-spacing: 0.06em;
 }
 a {
   color: inherit;
@@ -65,12 +65,12 @@ header {
 .brand {
   margin-right: auto;
   gap: 11px;
-  font: 400 38px/1.1 var(--hand);
+  font: 700 27px var(--display);
+  letter-spacing: -1.3px;
 }
 nav {
   gap: 34px;
-  font-size: 15px;
-  font-weight: 550;
+  font-size: 24px;
 }
 nav a {
   padding: 10px 0;
@@ -111,27 +111,30 @@ nav [aria-current] {
     transparent 56%
   );
 }
-h1,
-h2 {
-  font: 400 40px/1.15 var(--hand);
+h1, h2, h3, h4, h5, h6, .details strong {
+  font-family: var(--display);
+  line-height: 1.2;
+  letter-spacing: -0.045em;
+  word-spacing: normal;
+}
+h1, h2 {
   margin: 0;
 }
 h1 {
-  font-size: clamp(40px, 6vw, 74px);
+  font-size: clamp(36px, 5vw, 58px);
   line-height: 1.12;
 }
-.hero h1 {
-  font-size: clamp(38px, 7vw, 78px);
+h2 {
+  font-size: 29px;
 }
 .hero span {
   color: #65e3c3;
 }
 .hero p {
   color: #c6cfdc;
-  font-size: clamp(15px, 1.72vw, 20px);
-  line-height: 1.55;
+  font-size: clamp(24px, 2.55vw, 31px);
+  line-height: 1.23;
   margin: 15px 0 0;
-  letter-spacing: -0.02em;
 }
 section {
   margin-top: 44px;
@@ -153,9 +156,8 @@ section {
 .heading a,
 article a {
   color: var(--green);
-  font-size: 15px;
+  font-size: 23px;
   gap: 7px;
-  font-weight: 600;
 }
 .heading a:hover,
 article a:hover {
@@ -206,14 +208,13 @@ small,
 footer {
   color: var(--muted);
 }
-strong {
-  font-family: var(--display);
+.details strong {
   font-size: 21px;
   letter-spacing: -0.03em;
 }
 small,
 time {
-  font-size: 14px;
+  font-size: 22px;
 }
 .list a {
   border-top: 1px solid var(--line);
@@ -236,7 +237,7 @@ article small {
   color: var(--green);
   padding: 4px 9px;
   border-radius: 6px;
-  font-size: 13px;
+  font-size: 21px;
 }
 .list svg {
   margin-left: auto;
@@ -245,7 +246,8 @@ article small {
 article {
   max-width: 700px;
   margin: 50px auto;
-  line-height: 1.8;
+  font-size: 27px;
+  line-height: 1.45;
 }
 article h1 {
   margin: 24px 0;
@@ -271,7 +273,7 @@ footer {
   margin: 60px 0 0;
   border-top: 1px solid var(--line);
   padding: 28px 0;
-  font-size: 14px;
+  font-size: 22px;
 }
 @media (max-width: 760px) {
   header,
@@ -284,7 +286,7 @@ footer {
   .grid .details {
     padding: 12px;
   }
-  strong {
+  .details strong {
     font-size: 17px;
   }
   .hero {
@@ -307,7 +309,7 @@ footer {
     width: 29px;
   }
   nav {
-    font-size: 13px;
+    font-size: 21px;
     gap: 12px;
   }
   .hero {
@@ -315,9 +317,6 @@ footer {
     width: 100%;
     padding: 26px 6%;
     align-items: start;
-  }
-  .hero h1 {
-    font-size: min(13vw, 56px);
   }
   .hero img {
     height: 57%;
@@ -329,7 +328,7 @@ footer {
   }
   .hero p {
     margin-top: 10px;
-    font-size: 16px;
+    font-size: clamp(22px, 6.3vw, 26px);
   }
   .grid {
     grid-template-columns: 1fr;
@@ -338,15 +337,15 @@ footer {
   .grid .details {
     padding: 15px;
   }
-  strong {
+  .details strong {
     font-size: 21px;
   }
   .heading h2 {
-    font-size: clamp(25px, 8vw, 34px);
+    font-size: clamp(20px, 6vw, 23px);
     gap: 7px;
   }
   .heading a {
-    font-size: 13px;
+    font-size: 20px;
     gap: 3px;
   }
   .heading h2 svg {
