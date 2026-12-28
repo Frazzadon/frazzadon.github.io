@@ -175,12 +175,10 @@ h2,
   left: clamp(8%, 44% - 30svh, 21%);
   transform: translateY(-50%);
   z-index: 1;
-  width: clamp(164px, min(25vw, 33svh), 316px);
-}
-.intro img {
-  display: block;
-  width: 100%;
-  height: auto;
+  font: 400 clamp(32px, min(5vw, 6.6svh), 62px)/1.1 var(--hand);
+  letter-spacing: 0.025em;
+  word-spacing: 0.05em;
+  white-space: nowrap;
 }
 .hero-base {
   position: absolute;
