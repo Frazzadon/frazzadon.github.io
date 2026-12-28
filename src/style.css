@@ -9,7 +9,7 @@
   --tint: #b9bafd;
   --line: #d8d6ff38;
   --hand: "Fraser Notes", cursive;
-  --display: "Instrument Serif", Georgia, serif;
+  --display: "Bricolage Grotesque Variable", var(--sans);
   --sans: "Inter Variable", sans-serif;
   --edge: clamp(22px, 5vw, 110px);
 }
@@ -78,15 +78,8 @@ header {
   text-shadow: 0 1px 10px #07041999;
 }
 .brand {
-  gap: 11px;
   font: 42px/1 var(--hand);
   transform: rotate(-4deg);
-}
-.brand:before {
-  content: "";
-  width: 32px;
-  height: 32px;
-  background: url("/mark.svg") center/contain no-repeat;
 }
 nav {
   gap: clamp(25px, 3vw, 60px);
@@ -128,8 +121,8 @@ h1,
 h2,
 .details strong {
   margin: 0;
-  font: 400 clamp(54px, 6vw, 94px)/1.06 var(--display);
-  letter-spacing: -0.025em;
+  font: 620 clamp(38px, 4.6vw, 72px)/1.09 var(--display);
+  letter-spacing: -0.04em;
   word-spacing: normal;
 }
 .hero {
@@ -188,9 +181,9 @@ h2,
   text-shadow: 0 3px 24px #0a071d91;
 }
 .intro h1 {
-  font-size: clamp(64px, min(8.5vw, 15vh), 154px);
+  font-size: clamp(48px, min(6.3vw, 12vh), 114px);
   line-height: 1;
-  letter-spacing: -0.036em;
+  letter-spacing: -0.05em;
 }
 .intro p {
   margin: clamp(16px, 2vh, 28px) 0 0;
@@ -209,7 +202,7 @@ h2,
   gap: 16px;
 }
 .caption i {
-  font: italic 30px var(--display);
+  font: 30px var(--hand);
 }
 .caption span,
 .scroll,
@@ -309,10 +302,11 @@ section {
   margin-bottom: 32px;
 }
 h2 {
-  font-size: clamp(46px, 5vw, 74px);
+  font-size: clamp(35px, 4vw, 58px);
 }
 .heading em {
   color: var(--tint);
+  font-style: normal;
 }
 .heading a {
   gap: 12px;
@@ -350,7 +344,7 @@ img[src$="/grove.png"] {
   grid-row: 1;
 }
 .details strong {
-  font-size: clamp(30px, 2.8vw, 44px);
+  font-size: clamp(23px, 2.1vw, 32px);
 }
 .details svg {
   color: var(--tint);
@@ -374,7 +368,7 @@ time {
   flex: 1;
 }
 .list strong {
-  font-size: clamp(27px, 2.3vw, 40px);
+  font-size: clamp(22px, 1.9vw, 30px);
   margin-right: auto;
 }
 .list svg {
@@ -437,7 +431,7 @@ footer {
     top: 54%;
   }
   .intro h1 {
-    font-size: clamp(49px, 14vw, 92px);
+    font-size: min(11.5vw, 68px);
   }
   .intro p {
     font-size: clamp(22px, 5.8vw, 29px);
@@ -453,11 +447,6 @@ footer {
   }
   .brand {
     font-size: 32px;
-    gap: 5px;
-  }
-  .brand:before {
-    width: 22px;
-    height: 22px;
   }
   .controls {
     gap: 7px;
@@ -471,7 +460,7 @@ footer {
     gap: 8px;
   }
   .heading h2 {
-    font-size: clamp(35px, 10vw, 48px);
+    font-size: clamp(23px, 7vw, 36px);
   }
   .heading a,
   footer {
@@ -488,11 +477,6 @@ footer {
   .painting img,
   .painting canvas {
     object-position: 42% 60%;
-  }
-}
-@media (max-width: 365px) {
-  .brand:before {
-    display: none;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
