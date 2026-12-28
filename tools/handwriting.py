@@ -70,7 +70,7 @@ q 487 M162 470Q156 464 147 479C140 494 154 490 163 468L154 501Q152 515 165 494
 r 482 M329 469L328 481Q332 460 337 466
 s 460 M630 439Q625 435 618 444Q614 450 623 446Q645 443 615 460
 t 481 M46 446Q41 469 46 481M36 459L55 455
-u 467 M557 452Q554 467 557 467Q562 467 565 451Q563 467 566 466
+u 467 M556 451L555 462Q555 470 561 464Q565 460 565 450L564 464Q564 467 567 465
 v 548 M80 525Q81 536 85 547Q90 536 92 523
 w 482 M360 468Q362 494 368 474Q375 494 378 463
 x 471 M480 456L492 469M493 454L477 472
@@ -197,13 +197,14 @@ if __name__ == '__main__':
         base = font.getBestCmap()[ord(ch)]
         for name in font.getGlyphOrder():
             if name == base or name.startswith(base+'.'):
-                key = ch + name[len(base):]
+                # Both 'quick' and 'jumps' use the upright u from 'jumps'.
+                key = ch if ch == 'u' else ch + name[len(base):]
                 glyph, metrics = letter(key, *samples.get(key, samples[ch]))
                 font['glyf'][name] = glyph
                 font['hmtx'][name] = metrics
     font['OS/2'].sxHeight = 365
     font['OS/2'].sCapHeight = 730
-    font['head'].fontRevision = 1.08
+    font['head'].fontRevision = 1.09
     output = BytesIO()
     font.save(output)
     FONT.write_bytes(output.getvalue())
