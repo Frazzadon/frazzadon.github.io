@@ -1,5 +1,11 @@
+@font-face {
+  font-family: 'Fraser Notes';
+  src: url('/fraser-notes.woff2') format('woff2');
+  font-display: swap;
+}
 :root {
   --display: "Space Grotesk Variable", sans-serif;
+  --hand: 'Fraser Notes', var(--display);
   --bg: #090a1c;
   --ink: #f2f4f7;
   --green: #65e3c3;
@@ -59,8 +65,7 @@ header {
 .brand {
   margin-right: auto;
   gap: 11px;
-  font: 750 27px var(--display);
-  letter-spacing: -1.3px;
+  font: 400 38px/1.1 var(--hand);
 }
 nav {
   gap: 34px;
@@ -107,15 +112,16 @@ nav [aria-current] {
   );
 }
 h1,
-h2,
-strong {
-  font-family: var(--display);
+h2 {
+  font: 400 40px/1.15 var(--hand);
   margin: 0;
-  letter-spacing: -0.045em;
 }
 h1 {
-  font-size: clamp(36px, 5vw, 58px);
+  font-size: clamp(40px, 6vw, 74px);
   line-height: 1.12;
+}
+.hero h1 {
+  font-size: clamp(38px, 7vw, 78px);
 }
 .hero span {
   color: #65e3c3;
@@ -136,9 +142,6 @@ section {
 }
 .heading :is(h2, h1) {
   gap: 12px;
-}
-h2 {
-  font-size: 29px;
 }
 .heading svg {
   color: var(--green);
@@ -204,6 +207,7 @@ footer {
   color: var(--muted);
 }
 strong {
+  font-family: var(--display);
   font-size: 21px;
   letter-spacing: -0.03em;
 }
@@ -312,6 +316,9 @@ footer {
     padding: 26px 6%;
     align-items: start;
   }
+  .hero h1 {
+    font-size: min(13vw, 56px);
+  }
   .hero img {
     height: 57%;
     width: auto;
@@ -335,7 +342,7 @@ footer {
     font-size: 21px;
   }
   .heading h2 {
-    font-size: 23px;
+    font-size: clamp(25px, 8vw, 34px);
     gap: 7px;
   }
   .heading a {

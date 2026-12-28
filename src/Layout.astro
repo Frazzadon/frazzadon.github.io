@@ -9,6 +9,7 @@ const {title}=Astro.props;
 <html lang="en"><head>
 <meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>{title} · Fraser</title><link rel="icon" href={sitePath('/mark.svg')}/>
+<link rel="preload" href={sitePath('/fraser-notes.woff2')} as="font" type="font/woff2" crossorigin/>
 </head><body>
 <header><a href={sitePath('/')} class="brand"><img width="34" src={sitePath('/mark.svg')} alt=""/>Fraser</a>
 <nav>{['Home','Games','Blog','About'].map(label=>{
