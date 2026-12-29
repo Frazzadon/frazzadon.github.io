@@ -127,6 +127,19 @@ fn current(uv:vec2f)->vec4f {
   // Darken the pigment itself, fading the adjustment into the cobalt rim.
   let core:f32 = smoothstep(.02,.075,pulp.b-max(pulp.r,pulp.g))*(1.-smoothstep(.16,.32,pulp.g));
   col *= mix(vec3f(1.),vec3f(.58,.56,.68),core);
+  // The dry ivory passes stand more upright than the indigo fan. Group
+  // neighbouring teeth along a bowed path and leave gaps as the load runs out.
+  let ivory:f32 = smoothstep(.35,.59,pulp.g)*(1.-smoothstep(.0,.07,pulp.b-pulp.r));
+  if (ivory>0.) {
+    let pos:vec2f = frame.right.xy+p*frame.right.zw;
+    let arc:f32 = pos.x+.19*pos.y+22.*sin(.006*pos.y+.003*pos.x)+13.*noise(pos*.009);
+    let tuft:f32 = noise(vec2f(arc*.054,pos.y*.007))-.5;
+    let tooth:f32 = noise(vec2f(arc*.41+tuft,pos.y*.017))-.5;
+    let drag:f32 = noise(vec2f(arc*.72,pos.y*.083))-.5;
+    let skip:f32 = smoothstep(.16,.55,drag-.46*tooth-gritLine);
+    let dryPaint:vec3f = pulp+vec3f(.09*tuft+.17*tooth+.065*drag-.1*skip);
+    col = mix(col,dryPaint,ivory*(.72-.37*skip));
+  }
   let relief:f32 = .49+shade*(.22*rake.b+.19*comb.w+.085*thick.a+.24*knife+.17*hot)+.49*gritLine;
   return vec4f(col,relief);
 }
