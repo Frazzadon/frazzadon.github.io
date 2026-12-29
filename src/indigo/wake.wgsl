@@ -99,18 +99,24 @@ fn current(uv:vec2f)->vec4f {
   let tip:f32 = smoothstep(.32,.68,r);
   let knife:f32 = smoothstep(.42,.83,.94*rake.b+.52*comb.a+.47*cut.y+.22*surge);
   col += vec3f(.139,.148,.177)*knife*shade*(.36+.67*tip);
-  // Wet paint lifts and deposits colour, not the cloth underneath it.
-  // Keep the tooth of the actual ground and scumble across the dry edge.
+  // The spoolie covers the ground. Keep the dry texture between its tracks.
   let canvas:vec3f = mirror(p).rgb;
   let pulp:vec3f = wash(p,2.05).rgb;
+  let indigo:f32 = smoothstep(.012,.065,canvas.b-max(canvas.r,canvas.g));
   let gritLine:f32 = clamp(dot(canvas-pulp,vec3f(.31,.47,.22)),-.091,.108);
   let oil:f32 = smoothstep(.02,.75,max(blue,max(wet(canvas),wet(pulp))));
   let ridge:f32 = sat((local.r-.24)*3.8);
-  let fleck:f32 = (.47+.32*ridge)*gritLine;
+  let fleck:f32 = (.47+.32*ridge)*gritLine*(1.-indigo);
   // Leave the broken, high-contrast edges anchored in the dry ground.
   let broken:f32 = smoothstep(.015,.10,abs(gritLine));
   col = mix(canvas,col+vec3f(fleck),oil*(.62-.44*broken));
-  col += .28*(canvas-pulp);
+  col += .28*(canvas-pulp)*(1.-indigo);
+  // Adjacent teeth follow the same curved fan, varying slowly along the
+  // stroke and breaking into finer strands as the brush opens out.
+  let track:f32 = a+.006*sin(11.*r+4.*a)+.003*roll.x;
+  let bundle:f32 = noise(vec2f(10.*r,95.*track))-.5;
+  let strand:f32 = noise(vec2f(24.*r,384.*track+bundle))-.5;
+  col += vec3f(.82,.86,1.)*indigo*(.047*bundle+.102*strand);
   // Preserve room for the darker side of the oil ridges in the varnish
   // pass. Lift only the very deepest channels rather than greying the ink.
   let dye:vec3f = max(col,vec3f(0.));

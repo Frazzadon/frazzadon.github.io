@@ -90,5 +90,7 @@ fn varnish(uv:vec2f)->vec4f {
   let relief:f32 = 1.-.35*grey;
   col += vec3f(.045*grain+thread*(1.-.54*grey)+relief*(lip+.028*pull.a+.029*pull.b)+.074*charcoal*flecks);
   col += vec3f(.019,.002,-.018)*pull.x*relief;
-  return vec4f(col,1.);
+  // Leave the spoolie's directional ridges free of the horizontal weave.
+  let indigo:f32 = smoothstep(.008,.055,ink.b-max(ink.r,ink.g));
+  return vec4f(mix(col,ink.rgb,indigo),1.);
 }
