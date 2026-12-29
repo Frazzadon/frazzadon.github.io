@@ -50,17 +50,16 @@ footer,
 .details,
 .caption,
 .heading a,
-.list a,
-.brand {
+.list a {
   display: flex;
   align-items: center;
 }
-header,
 footer,
 .heading {
   justify-content: space-between;
 }
 header {
+  justify-content: flex-end;
   position: relative;
   padding: 32px var(--edge);
   z-index: 2;
@@ -70,10 +69,6 @@ header {
   position: absolute;
   inset: 0 0 auto;
   text-shadow: 0 1px 10px #07041999;
-}
-.brand {
-  font: 42px/1 var(--hand);
-  transform: rotate(-4deg);
 }
 nav {
   gap: clamp(25px, 3vw, 60px);
@@ -351,9 +346,6 @@ footer {
   nav {
     font-size: 13px;
     gap: clamp(12px, 4vw, 24px);
-  }
-  .brand {
-    font-size: 32px;
   }
   .heading {
     margin-bottom: 22px;

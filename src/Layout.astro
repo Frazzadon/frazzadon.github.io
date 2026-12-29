@@ -12,7 +12,7 @@ const {title,home=false}=Astro.props;
 <link rel="preload" href={sitePath('/fraser-notes.woff2?v=9')} as="font" type="font/woff2" crossorigin/>
 <meta name="theme-color" content="#121122"/>
 </head><body class:list={{home}} id="top">
-<header><a href={sitePath('/')} class="brand">Fraser</a>
+<header>
 <nav>{['Home','Games','Blog','About'].map(label=>{
 const url=sitePath(label==='Home'?'/':`/${label.toLowerCase()}/`);
 return <a href={url} aria-current={(label==='Home'?Astro.url.pathname===url:Astro.url.pathname.startsWith(url))?'page':undefined}>{label}</a>})}</nav>
