@@ -139,14 +139,14 @@ fn current(uv:vec2f)->vec4f {
     let skip:f32 = smoothstep(.16,.55,drag-.46*tooth-gritLine);
     let dryPaint:vec3f = pulp+vec3f(.09*tuft+.17*tooth+.065*drag-.1*skip);
     col = mix(col,dryPaint,ivory*(.72-.37*skip));
-    // Loaded bristles leave solid ivory between intermittent dry grooves.
-    // Keep the broken perimeter and the upright sweep of the whole tuft.
-    let interior:f32 = smoothstep(.65,.98,ivory)*(1.-smoothstep(.03,.09,abs(gritLine)));
+    // Inside the stroke, model bristle relief in opaque ivory. Only the
+    // broken perimeter above lets the charcoal ground show through.
+    let interior:f32 = smoothstep(.57,.98,ivory+.88*gritLine);
     let pressure:f32 = noise(vec2f(arc*.034,pos.y*.027));
     let groove:f32 = smoothstep(.17,.34,-tooth+.29*drag+.32*(pressure-.5));
     let loaded:vec3f = mix(pulp,vec3f(.92,.86,.74),.32);
-    let scuff:f32 = .54*gritLine+.056*drag+.045*tuft-.13*groove;
-    col = mix(col,loaded+vec3f(scuff),.82*interior);
+    let scuff:f32 = .22*gritLine+.039*drag+.036*tuft-.027*groove+.032*tooth;
+    col = mix(col,loaded+vec3f(scuff),interior);
   }
   let relief:f32 = .49+shade*(.22*rake.b+.19*comb.w+.085*thick.a+.24*knife+.17*hot)+.49*gritLine;
   return vec4f(col,relief);
