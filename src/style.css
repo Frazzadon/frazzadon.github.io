@@ -125,8 +125,7 @@ h2,
   color: white;
 }
 .painting,
-.painting canvas,
-.hero::after {
+.painting canvas {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -137,11 +136,6 @@ h2,
 }
 .painting canvas:not([data-renderer]) {
   visibility: hidden;
-}
-.hero::after {
-  content: "";
-  pointer-events: none;
-  background: linear-gradient(#09071999, transparent 24%, transparent 78%, #080719af);
 }
 .intro {
   position: absolute;
