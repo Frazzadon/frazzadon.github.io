@@ -25,11 +25,11 @@ fn wet(c:vec3f)->f32 {
 }
 // Left-hand ivory swatch: a solid upright pass, then a nearly spent
 // cobalt spoolie swept across it. Work in the original painting's pixels.
-fn overprint(pos:vec2f,base:vec3f,under:vec3f)->vec3f {
+fn overprint(pos:vec2f,base:vec3f,under:vec3f,canvas:vec3f)->vec3f {
   let area:f32 = smoothstep(-22.,48.,pos.x)*(1.-smoothstep(335.,459.,pos.x))*smoothstep(165.,300.,pos.y)*(1.-smoothstep(970.,1100.,pos.y));
   let stain:f32 = smoothstep(.01,.135,under.b-under.r);
   let pale:f32 = smoothstep(.49,.68,under.g+.33*stain)*(1.-smoothstep(.12,.29,under.b-under.r));
-  if(area*pale<=0.) {return base;}
+  if(area<=0. || under.g<.32) {return base;}
   let grit:f32 = noise(pos*.84)-.5;
   let rake:f32 = noise(vec2f((pos.x-.12*pos.y+6.*sin(pos.y*.019))*.48,pos.y*.032))-.5;
   let tooth:f32 = noise(pos*vec2f(.14,.61))-.5;
@@ -47,7 +47,13 @@ fn overprint(pos:vec2f,base:vec3f,under:vec3f)->vec3f {
   let press:f32 = .39*load+.19*stain+.36*hair+.12*grit+.08*tooth;
   let blue:f32 = smoothstep(.45,.74,press);
   let pigment:vec3f = mix(vec3f(.33,.41,.69),vec3f(.16,.22,.51),hair);
-  return mix(base,mix(ivory,pigment,blue*.78),area*pale);
+  // At the charcoal boundary use individual bristle contacts rather than
+  // the averaged undercoat to decide where the ivory ends.
+  let edge:f32 = (1.-stain)*smoothstep(.32,.46,under.g)*(1.-smoothstep(.57,.69,under.g));
+  let contact:f32 = smoothstep(.50,.555,mix(under.g,canvas.g,.78)+.12*rake+.055*grit);
+  let border:vec3f = mix(canvas,cream,contact);
+  let painted:vec3f = mix(base,mix(ivory,pigment,blue*.78),pale);
+  return mix(base,mix(painted,border,edge),area);
 }
 fn current(uv:vec2f)->vec4f {
   let t:f32 = frame.eye.w;
@@ -174,7 +180,7 @@ fn current(uv:vec2f)->vec4f {
     let scuff:f32 = .22*gritLine+.039*drag+.036*tuft-.027*groove+.032*tooth;
     col = mix(col,loaded+vec3f(scuff),interior);
   }
-  col = overprint(frame.right.xy+p*frame.right.zw,col,pulp);
+  col = overprint(frame.right.xy+p*frame.right.zw,col,pulp,canvas);
   let relief:f32 = .49+shade*(.22*rake.b+.19*comb.w+.085*thick.a+.24*knife+.17*hot)+.49*gritLine;
   return vec4f(col,relief);
 }
