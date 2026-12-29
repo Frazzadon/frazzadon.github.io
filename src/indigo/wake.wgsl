@@ -3,14 +3,15 @@
 // are rays; across the plate the left ones first climb, then hook right,
 // while the low ones rake almost horizontally across the ivory.
 fn opened(p:vec2f)->vec2f {
-  let h:f32 = (1.067-p.y)*(frame.size.y/frame.size.x);
+  let h:f32 = (1.067-p.y)*(1177./1568.);
   let x:f32 = p.x-.172+.095*h-.57*h*h;
   return vec2f(x,h+.043*x-.235*x*x);
 }
 fn laid(r:f32,a:f32)->vec2f {
   let x:f32 = r*sin(a);
   let h:f32 = r*cos(a)-.043*x+.235*x*x;
-  return vec2f(.172+x-.095*h+.57*h*h,1.067-h*(frame.size.x/frame.size.y));
+  let sheet:vec2f = vec2f(.172+x-.095*h+.57*h*h,1.067-h*(1568./1177.));
+  return (sheet*vec2f(1568.,1177.)-frame.right.xy)/frame.right.zw;
 }
 // Ease each normal component before it runs out of canvas. An oblique
 // stroke can still sweep along the cut, with no stretched edge texels.
@@ -27,7 +28,7 @@ fn current(uv:vec2f)->vec4f {
   // Identical full-plate coordinates at every window size. Only the wet
   // pigment is advected below. No crop, zoom or viewport-dependent warp.
   let p:vec2f = uv;
-  let fan:vec2f = opened(p);
+  let fan:vec2f = opened((frame.right.xy+p*frame.right.zw)/vec2f(1568.,1177.));
   let r:f32 = length(fan);
   let a:f32 = atan2(fan.x,fan.y);
   let body:f32 = smoothstep(-.52,-.084,a)*(1.-smoothstep(1.34,1.66,a));
@@ -47,7 +48,7 @@ fn current(uv:vec2f)->vec4f {
   let hook:f32 = .052*roll.y+.022*cut.x+.013*surge;
   let push:f32 = .027*sin(7.24*a-.84*t+1.84*roll.y)
                  +.018*sin(14.6*a+1.05*lee)+.036*roll.x+.012*surge;
-  let spread:f32 = reach*(.21+.79*near);
+  let spread:f32 = reach*(.21+.79*near)*.68;
   let R:f32 = r+push*spread;
   let A:f32 = a+spread*(hook+.026*sin(5.12*a+.96*lee));
   let base:vec2f = insidePlate(p,laid(R,A));
@@ -66,7 +67,7 @@ fn current(uv:vec2f)->vec4f {
   let right:vec2f = insidePlate(p,laid(R-second*stepLength,A+bend*second));
   let swept:vec3f = mix(mirror(left).rgb,mirror(right).rgb,smoothstep(.06,.44,abs(first)));
   let blue:f32 = max(ink,wet(swept));
-  let carry:f32 = body*(.44+.43*blue)*(.55+.45*near)*(.61+.39*load);
+  let carry:f32 = body*(.41+.32*blue)*(.55+.45*near)*(.61+.39*load);
   var col:vec3f = mix(dry,swept,carry);
 
   // Across-stream coordinate is warped by the eddies; elongated prints
@@ -106,11 +107,14 @@ fn current(uv:vec2f)->vec4f {
   let oil:f32 = smoothstep(.02,.75,max(blue,max(wet(canvas),wet(pulp))));
   let ridge:f32 = sat((local.r-.24)*3.8);
   let fleck:f32 = (.47+.32*ridge)*gritLine;
-  col = mix(canvas,col+vec3f(fleck),oil);
+  // Leave the broken, high-contrast edges anchored in the dry ground.
+  let broken:f32 = smoothstep(.015,.10,abs(gritLine));
+  col = mix(canvas,col+vec3f(fleck),oil*(.62-.44*broken));
+  col += .28*(canvas-pulp);
   // Preserve room for the darker side of the oil ridges in the varnish
   // pass. Lift only the very deepest channels rather than greying the ink.
   let dye:vec3f = max(col,vec3f(0.));
-  col = sqrt(dye*dye+vec3f(.00155));
+  col = sqrt(dye*dye+vec3f(.00052));
   let relief:f32 = .49+shade*(.22*rake.b+.19*comb.w+.085*thick.a+.24*knife+.17*hot)+.49*gritLine;
   return vec4f(col,relief);
 }

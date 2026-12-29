@@ -125,7 +125,6 @@ h2,
   color: white;
 }
 .painting,
-.painting img,
 .painting canvas,
 .hero::after {
   position: absolute;
@@ -133,24 +132,11 @@ h2,
   width: 100%;
   height: 100%;
 }
-.painting img,
-.painting canvas {
-  object-fit: cover;
-  object-position: 44% 65%;
+.painting {
+  background: radial-gradient(ellipse at 42% 78%, #16142c 12%, #2d2956 36%, #5e5956 66%, #393639);
 }
 .painting canvas:not([data-renderer]) {
   visibility: hidden;
-}
-.painting.fallback img {
-  animation: drift 22s ease-in-out infinite alternate paused;
-}
-.painting.fallback.playing img {
-  animation-play-state: running;
-}
-@keyframes drift {
-  to {
-    transform: scale(1.045) translate(-0.45%, 0.7%);
-  }
 }
 .hero::after {
   content: "";
@@ -160,8 +146,7 @@ h2,
 .intro {
   position: absolute;
   top: min(82%, 100% - 125px);
-  /* Follow the left edge of the comet as the painting crops on narrow screens. */
-  left: clamp(8%, 44% - 30svh, 21%);
+  left: var(--comet-x, 21%);
   transform: translateY(-50%);
   z-index: 1;
   font: 400 clamp(32px, min(5vw, 6.6svh), 62px)/1.1 var(--hand);
@@ -368,10 +353,6 @@ footer {
   }
   .list .details {
     margin-top: 6px;
-  }
-  .painting img,
-  .painting canvas {
-    object-position: 42% 60%;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

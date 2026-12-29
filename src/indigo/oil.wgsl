@@ -65,21 +65,24 @@ fn varnish(uv:vec2f)->vec4f {
   let pull:vec4f = brush(v*vec2f(.039,.081)+vec2f(.5,.31)*noise(.048*v));
   let ink:vec4f = mirror(uv);
   let jump:vec2f = vec2f(.92*pull.x+.51*pull.a,.72*pull.y+.58*pull.b)+vec2f(grain*.33);
-  // A pressed plate has its own grain; the walked scene takes the full
-  // pull. This keeps the finer dry-brush skips from being painted twice.
-  let spread:f32 = 1.-.64*frame.size.w;
+  let spread:f32 = .32;
   let q:vec2f = uv+px*jump*(2.24*spread);
   let mainColor:vec4f = mirror(q);
   let high:vec4f = mirror(q+px*vec2f(-.65,-.87));
   let low:vec4f = mirror(q+px*vec2f(.65,.87));
   let comb:vec4f = mirror(q+px*vec2f(8.,-2.)*(pull.y+.42));
   let weight:f32 = .32+.55*abs(pull.g);
-  var col:vec3f = mix(mainColor.rgb,ink.rgb,.16);
-  col = mix(col,(high.rgb+low.rgb)*.5,.23);
+  var col:vec3f = mix(mainColor.rgb,ink.rgb,.64);
+  col += (ink.rgb-(high.rgb+low.rgb)*.5)*.35;
   col = mix(col,comb.rgb,weight*(.27*spread));
   let lip:f32 = dot(low-high,vec4f(.115,.116,.105,.32));
-  let thread:f32 = sin(2.4*v.y+.92*grain)*sin(2.95*v.x+.42*grain);
-  col += vec3f(lip+.053*grain+.014*thread+.046*pull.a+.037*pull.b);
+  // A stationary, slightly uneven linen weave under the moving pigment.
+  let cloth:vec2f = (frame.right.xy+uv*frame.right.zw)*min(1.,frame.size.x/frame.right.z);
+  let yarn:f32 = noise(cloth*.035);
+  let warp:f32 = sin(2.63*cloth.x+.07*cloth.y+3.*yarn+.54*grain);
+  let weft:f32 = sin(2.46*cloth.y-.14*cloth.x+2.*yarn+.78*grain);
+  let thread:f32 = .046*warp*weft+.019*weft;
+  col += vec3f(lip+.045*grain+thread+.028*pull.a+.029*pull.b);
   col += vec3f(.019,.002,-.018)*pull.x;
   return vec4f(col,1.);
 }

@@ -5,9 +5,8 @@ import Feed from '../Feed.astro';
 ---
 <Layout title="Home" home>
 <div class="hero">
-  <div class="painting">
-    <img src={sitePath('/indigo.webp')} alt="Indigo, by Fraser. A deep violet comet trails streaks of cobalt across ivory and charcoal brushwork." width="1568" height="1177" fetchpriority="high"/>
-    <canvas width="1568" height="1177" aria-hidden="true"></canvas>
+  <div class="painting" role="img" aria-label="Indigo, by Fraser. A deep violet comet trails streaks of cobalt across ivory and charcoal brushwork.">
+    <canvas data-strokes={sitePath('/indigo.strokes')} aria-hidden="true"></canvas>
   </div>
   <h1 class="intro">Hey, I’m Fraser</h1>
   <span class="caption"><i>Indigo</i><span>Atmospheric entry</span></span>
