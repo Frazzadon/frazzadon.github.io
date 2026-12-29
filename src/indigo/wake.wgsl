@@ -33,8 +33,11 @@ fn overprint(pos:vec2f,base:vec3f,under:vec3f,canvas:vec3f)->vec3f {
   let grit:f32 = noise(pos*.84)-.5;
   let rake:f32 = noise(vec2f((pos.x-.12*pos.y+6.*sin(pos.y*.019))*.48,pos.y*.032))-.5;
   let tooth:f32 = noise(pos*vec2f(.14,.61))-.5;
-  let cream:vec3f = vec3f(.88,.825,.71)+vec3f(.11*grit+.076*rake+.064*tooth);
-  let ivory:vec3f = mix(base,cream,.57+.23*stain);
+  // Muted ivory picks up a cool cast around traces of cobalt.
+  let tint:f32 = smoothstep(-.085,.055,under.b-under.r);
+  let cream:vec3f = mix(vec3f(.79,.74,.66),vec3f(.68,.67,.69),tint)
+                    +vec3f(.11*grit+.076*rake+.064*tooth);
+  let ivory:vec3f = mix(base,cream,.65+.15*stain);
 
   // Fan out from the rim, letting the individual teeth run dry at
   // different distances. The previous coat shows between deposits.
