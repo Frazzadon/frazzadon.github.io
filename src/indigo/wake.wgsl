@@ -124,6 +124,9 @@ fn current(uv:vec2f)->vec4f {
   // pass. Lift only the very deepest channels rather than greying the ink.
   let dye:vec3f = max(col,vec3f(0.));
   col = sqrt(dye*dye+vec3f(.00052));
+  // Darken the pigment itself, fading the adjustment into the cobalt rim.
+  let core:f32 = smoothstep(.02,.075,pulp.b-max(pulp.r,pulp.g))*(1.-smoothstep(.16,.32,pulp.g));
+  col *= mix(vec3f(1.),vec3f(.58,.56,.68),core);
   let relief:f32 = .49+shade*(.22*rake.b+.19*comb.w+.085*thick.a+.24*knife+.17*hot)+.49*gritLine;
   return vec4f(col,relief);
 }
