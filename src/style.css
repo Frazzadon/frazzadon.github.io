@@ -29,9 +29,8 @@ body::before {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background:
-    url("/grain.svg"),
-    radial-gradient(ellipse at 20% 5%, #292956, transparent 64%), #101020;
+  background: url("/indigo-ground.webp") center / cover;
+  opacity: .42;
 }
 a {
   color: inherit;
@@ -79,26 +78,27 @@ nav a {
   position: relative;
   padding: 10px 0;
 }
-nav a::after {
+nav a::after,
+.heading em::after,
+article h1::after {
   content: "";
   position: absolute;
+  pointer-events: none;
+  mask: url("/indigo-stroke.webp") center / 100% 100% no-repeat;
+}
+nav a::after {
   left: -6%;
   width: 112%;
-  height: 4px;
+  height: 7px;
   bottom: 0;
   background: currentColor;
-  clip-path: polygon(
-    0 80%,
-    24% 26%,
-    81% 7%,
-    100% 39%,
-    56% 50%,
-    85% 64%,
-    26% 75%,
-    6% 100%
-  );
+  transform-origin: left;
   transform: scaleX(0);
-  transition: transform 0.25s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  nav a::after {
+    transition: transform 0.25s;
+  }
 }
 nav a:is([aria-current], :hover)::after {
   transform: scaleX(1);
@@ -196,8 +196,25 @@ h2 {
   font-size: clamp(35px, 4vw, 58px);
 }
 .heading em {
-  color: var(--tint);
+  color: var(--ink);
   font-style: normal;
+}
+.heading em,
+article h1 {
+  position: relative;
+  isolation: isolate;
+}
+.heading em::after,
+article h1::after {
+  z-index: -1;
+  left: -.21em;
+  bottom: -.09em;
+  width: calc(100% + .52em);
+  height: .64em;
+  background: #4555cc;
+}
+article h1::after {
+  width: min(100%, 3.2em);
 }
 .heading a {
   font: 400 clamp(21px, 2vw, 28px)/1.3 var(--hand);
