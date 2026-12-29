@@ -17,6 +17,8 @@ image = cv.cvtColor(cv.imread(str(root/'tools/indigo-reference.webp')), cv.COLOR
 height, width = image.shape[:2]
 assert (width, height) == (1568, 1177)
 rng = np.random.default_rng(825)
+knife = np.random.default_rng(32)
+base = cv.GaussianBlur(image, (0, 0), 19)
 
 
 def smooth(t):
@@ -59,9 +61,12 @@ def layer(count, length, radius, blur, contrast):
     tangent = np.arctan2(b, a)/2
     color = plate[v,u].copy()
     ground = smooth(distance/390)
-    # New grey strokes are coordinated into longer, overlapping gestures.
-    waves = np.sin(x*.009+y*.025)+np.sin(.012*y-.005*x)+np.cos(.042*y+.01*x)
-    tone = 67 + 6*waves + rng.normal(0, 7, count)
+    # Carry broad pools of colour over the boundary instead of repeating
+    # individual light and dark flecks from the last row of the painting.
+    pool = smooth(distance/74)
+    color += (base[v,u]-color)*pool[:,None]
+    waves = np.sin(x*.009+y*.012)+np.sin(.012*y-.005*x)+np.cos(.017*y+.01*x)
+    tone = 67 + 6*waves + rng.normal(0, 5, count)
     outside = np.where(x<0, -.13, np.where(y<0, -.82, -.46))
     tangent = np.where(rng.random(count)<smooth(distance/80), outside+.13*waves, tangent)
     tangent = np.where(rng.random(count)<ground*.78, -.1+.14*waves, tangent)
@@ -76,11 +81,23 @@ def layer(count, length, radius, blur, contrast):
             yy = (v + np.sin(angle)*extent*side).astype(int).clip(0, height-1)
             delta = np.max(abs(plate[v,u]-plate[yy,xx]), axis=1)
             extent *= 1-.48*smooth((delta-14)/52)*(1-ground)
+    # Lay neutral pigment with the flat of the blade. Thin out the detail
+    # layers progressively across the join, keeping the blue wake intact.
+    neutral = 1-smooth((color[:,2]-color[:,0]-4)/13)
+    grey = neutral*np.maximum(pool, 1-smooth((color[:,1]-110)/57))
+    blade = knife.random(count)<grey
+    tangent[blade] = knife.uniform(-np.pi/2, np.pi/2, blade.sum())
+    major[blade] *= 1.24
+    minor[blade] = major[blade]*knife.uniform(.48,.92,blade.sum())
+    keep = np.ones(count, dtype=bool)
+    if length <= 42:
+        density = {42:.28, 21:.055, 10:.015, 4.8:.005}[length]
+        keep = ~blade | (knife.random(count)<density*(1-pool))
     marks = np.empty((count, 12), dtype='uint8')
     marks[:,:8].view('<i2')[:] = np.rint(np.stack([x,y,major,minor],axis=1)*8)
     marks[:,8] = np.rint((tangent % np.pi)*255/np.pi)
     marks[:,9:] = np.rint(color).clip(0,255)
-    return marks
+    return marks[keep]
 
 
 with (root/'public/indigo.strokes').open('wb') as out:

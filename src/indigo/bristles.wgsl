@@ -2,6 +2,19 @@
 // Local coordinates are measured in half-lengths and half-widths. Every
 // loaded brush follows its own bowed path with an uneven, split tip.
 fn stroke(st:vec2f,extent:vec2f,seed:f32,rgb:vec3f)->vec4f {
+  // Broad, blunt knife deposits: a flat face, an uneven skirt and a little
+  // displaced paint at the lifted edge. No comb running through the grey.
+  if (extent.y > .46*extent.x && rgb.b-rgb.r < .068) {
+    let q:vec2f = st*extent+vec2f(seed);
+    let pool:f32 = noise(st*2.3+vec2f(seed))-.5;
+    let scrape:f32 = noise(q*.095)-.5;
+    let d:vec2f = abs(st+vec2f(.19*st.y,.06*st.x));
+    let edge:f32 = max(d.x,d.y)+.24*min(d.x,d.y)+.34*pool+.13*scrape;
+    let mask:f32 = 1.-smoothstep(.71,1.02,edge);
+    let rim:f32 = 1.-smoothstep(.0,.065,abs(edge-.86));
+    let tone:f32 = .052*pool+.018*scrape+.022*rim;
+    return vec4f(rgb+vec3f(tone),mask*(.56+.24*pool));
+  }
   let x:f32 = st.x;
   let bow:f32 = sin(17.31*seed)*.12;
   let y:f32 = st.y+bow*(x*x-.28)+.042*sin(x*5.+seed);
