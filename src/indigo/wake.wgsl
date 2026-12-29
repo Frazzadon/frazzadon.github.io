@@ -93,12 +93,12 @@ fn current(uv:vec2f)->vec4f {
   let slipBlue:f32 = smoothstep(.21,.74,rake.x+.48*thick.y+.46*comb.w+.67*cut.x);
   let pigment:vec3f = mix(vec3f(.151,.144,.285),vec3f(.277,.337,.60),pool);
   col = mix(col,pigment,shade*slipBlue*(.14+.19*near));
-  col += shade*(vec3f(.086,.099,.155)*hot-vec3f(.057,.062,.075)*cool);
+  col += shade*(vec3f(.032,.038,.069)*hot-vec3f(.057,.062,.075)*cool);
   col += shade*vec3f(.005,-.007,-.016)*(1.-pool);
   col += shade*vec3f(-.016,-.014,-.025)*(1.-near);
   let tip:f32 = smoothstep(.32,.68,r);
   let knife:f32 = smoothstep(.42,.83,.94*rake.b+.52*comb.a+.47*cut.y+.22*surge);
-  col += vec3f(.139,.148,.177)*knife*shade*(.36+.67*tip);
+  col += vec3f(.057,.063,.091)*knife*shade*tip;
   // The spoolie covers the ground. Keep the dry texture between its tracks.
   let canvas:vec3f = mirror(p).rgb;
   let pulp:vec3f = wash(p,2.05).rgb;
@@ -116,7 +116,10 @@ fn current(uv:vec2f)->vec4f {
   let track:f32 = a+.006*sin(11.*r+4.*a)+.003*roll.x;
   let bundle:f32 = noise(vec2f(10.*r,95.*track))-.5;
   let strand:f32 = noise(vec2f(24.*r,384.*track+bundle))-.5;
-  col += vec3f(.82,.86,1.)*indigo*(.047*bundle+.102*strand);
+  // Keep the spoolie grooves in shadow; only the outer tips catch light.
+  let tracks:f32 = .047*bundle+.102*strand;
+  let glint:f32 = min(tracks,0.)+max(tracks,0.)*(.18+.22*tip);
+  col += vec3f(.82,.86,1.)*indigo*glint;
   // Preserve room for the darker side of the oil ridges in the varnish
   // pass. Lift only the very deepest channels rather than greying the ink.
   let dye:vec3f = max(col,vec3f(0.));
