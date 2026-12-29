@@ -13,9 +13,9 @@ const {title,home=false}=Astro.props;
 <meta name="theme-color" content="#121122"/>
 </head><body class:list={{home}} id="top">
 <header>
-<nav>{['Home','Games','Blog','About'].map(label=>{
-const url=sitePath(label==='Home'?'/':`/${label.toLowerCase()}/`);
-return <a href={url} aria-current={(label==='Home'?Astro.url.pathname===url:Astro.url.pathname.startsWith(url))?'page':undefined}>{label}</a>})}</nav>
+<nav>{[['Home','/'],['Interactive','/games/'],['Words','/blog/'],['About','/about/']].map(([label,path])=>{
+const url=sitePath(path);
+return <a href={url} aria-current={(path==='/'?Astro.url.pathname===url:Astro.url.pathname.startsWith(url))?'page':undefined}>{label}</a>})}</nav>
 </header>
 <main><slot/></main>
 <footer><span>© {new Date().getFullYear()} Fraser</span><a href="#top">Back to top ↑</a></footer>

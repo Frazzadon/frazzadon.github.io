@@ -10,7 +10,7 @@ const {data,collection}=entry;
 const {Content}=await render(entry);
 ---
 <Layout title={data.title}><article>
-<a href={sitePath(`/${collection}/`)}>← Back to {collection}</a>
+<a href={sitePath(`/${collection}/`)}>← Back to {collection==='games'?'Interactive':'Words'}</a>
 <h1>{data.title}</h1>
 <small>{data.tag}</small> · {data.date.toLocaleDateString('en-US',{dateStyle:'long',timeZone:'UTC'})}
 {'cover' in data && <img alt="" src={sitePath(data.cover)}/>}
