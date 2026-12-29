@@ -90,12 +90,15 @@ def layer(count, length, radius, blur, contrast):
     grey = neutral*(1-smooth((light-76)/108)*(1-pool))
     blade = knife.random(count)<grey
     tangent[blade] = knife.uniform(-np.pi/2, np.pi/2, blade.sum())
-    major[blade] *= 1.24
+    # Give each grey knife mark room to read as one broad patch. Taper the
+    # increase near the ivory and thin overlapping marks by their new area.
+    scale = 1 + grey*(.5 if length >= 87 else 1.1)
+    major[blade] *= 1.24*scale[blade]
     minor[blade] = major[blade]*knife.uniform(.48,.92,blade.sum())
-    keep = np.ones(count, dtype=bool)
+    density = {42:.48, 21:.07, 10:.008, 4.8:.001}.get(length, 1.)
     if length <= 42:
-        density = {42:.54, 21:.14, 10:.036, 4.8:.008}[length]
-        keep = ~blade | (knife.random(count)<density*(1-.68*ground))
+        density *= 1-.68*ground
+    keep = ~blade | (knife.random(count)<density/scale**2)
     marks = np.empty((count, 12), dtype='uint8')
     marks[:,:8].view('<i2')[:] = np.rint(np.stack([x,y,major,minor],axis=1)*8)
     marks[:,8] = np.rint((tangent % np.pi)*255/np.pi)
