@@ -1,7 +1,26 @@
+// ---- coat
+fn coat(st:vec2f,extent:vec2f,seed:f32,rgb:vec3f,path:vec4f)->vec4f {
+  return vec4f(rgb,.52*(1.-smoothstep(.36,1.23,dot(st,st))));
+}
 // ---- stroke
+// Backtrace the brush velocity in painting coordinates. Each bristle picks
+// up a slightly different ribbon of the undercoat as the brush bends.
+fn advect(path:vec4f,extent:vec2f,x:f32,seed:f32,drag:f32)->vec3f {
+  let along:vec2f = path.zw;
+  let across:vec2f = vec2f(-along.y,along.x);
+  let reach:f32 = min(82.,extent.x*.83)*(.91+.55*drag);
+  let bend:f32 = .12*sin(seed)*extent.y/extent.x;
+  let delta:vec2f = (along-across*(bend*2.*x))*reach/frame.right.zw;
+  let curve:vec2f = across*bend*reach*reach/extent.x/frame.right.zw;
+  let p:vec2f = path.xy;
+  let near:vec3f = wash(p-.25*delta-.0625*curve,0.).rgb;
+  let mid:vec3f = wash(p-.6*delta-.36*curve,0.).rgb;
+  let far:vec3f = wash(p-delta-curve,0.).rgb;
+  return .32*wash(p,0.).rgb+.32*near+.23*mid+.13*far;
+}
 // Local coordinates are measured in half-lengths and half-widths. Every
 // loaded brush follows its own bowed path with an uneven, split tip.
-fn stroke(st:vec2f,extent:vec2f,seed:f32,rgb:vec3f)->vec4f {
+fn stroke(st:vec2f,extent:vec2f,seed:f32,rgb:vec3f,path:vec4f)->vec4f {
   // Heavy acrylic: the brush flattens a load of paint, then lifts, leaving
   // a broken bead. Measure the bevel in painting units even on wide marks.
   if (extent.y > .46*extent.x && rgb.b-rgb.r < .068) {
@@ -22,7 +41,10 @@ fn stroke(st:vec2f,extent:vec2f,seed:f32,rgb:vec3f)->vec4f {
     // Press into the previous coat at one end, lift cleanly at the other.
     let lift:f32 = smoothstep(-.92,.32,st.x+.42*bend+.18*drag);
     let tone:f32 = .025*drag+.045*hair+.018*fleck+.015*rough+.098*bead*lip*lift;
-    return vec4f(rgb+vec3f(tone),mask*(.28+.65*lift+.07*drag));
+    if (mask<=0.) {return vec4f(0.);}
+    let pickup:vec3f = advect(path,extent,st.x,seed,drag);
+    let pigment:vec3f = mix(rgb,pickup,.79-.23*lift+.17*drag);
+    return vec4f(pigment+vec3f(tone),mask*(.28+.65*lift+.07*drag));
   }
   let x:f32 = st.x;
   let bow:f32 = sin(17.31*seed)*.12;
@@ -43,5 +65,10 @@ fn stroke(st:vec2f,extent:vec2f,seed:f32,rgb:vec3f)->vec4f {
   // A lightly loaded ivory brush skips over the weave in broken bands.
   let ivory:f32 = smoothstep(.32,.7,rgb.g)*(1.-smoothstep(.02,.11,rgb.b-rgb.r));
   let contact:f32 = smoothstep(.24,.49,dry+.61*ridges-.15*edge);
-  return vec4f(rgb+vec3f(tone),coverage*load*mix(1.,contact,ivory*.89));
+  var pigment:vec3f = rgb;
+  if (coverage>0. && extent.x>9.) {
+    let pickup:vec3f = advect(path,extent,x,seed,ridges);
+    pigment = mix(rgb,pickup,(.34-.21*ivory)*smoothstep(9.,42.,extent.x));
+  }
+  return vec4f(pigment+vec3f(tone),coverage*load*mix(1.,contact,ivory*.89));
 }

@@ -7,7 +7,10 @@ const shaders = {};
 for (let i=1; i<sections.length; i+=2) shaders[sections[i]]=sections[i+1];
 const fields = ['eye','right','up','front','size'];
 const atlasSize = 1536;
-const passes = ['atlas','stroke','current','varnish'];
+const passes = ['atlas','coat','stroke','current','varnish'];
+const brushPass = name => name==='coat'||name==='stroke';
+// The wet layer holds pooled pigment, not the fine ridges of the final coat.
+const coatSize = canvas => [canvas.width,canvas.height].map(v=>Math.ceil(v/6));
 
 // Geometry is independent of both the screen resolution and animation clock.
 // The same strokes can be rendered again at any scale or on a wider field.
@@ -43,17 +46,18 @@ function moduleSource(name){
     fn mirror(uv:vec2f)->vec4f {return textureSample(source,linearClamp,uv);}
     fn wash(uv:vec2f,level:f32)->vec4f {return textureSampleLevel(source,linearClamp,uv,level);}
     ${shaders.shared+shaders.common+(shaders[name]||'')}`;
-  if (name==='stroke') return shared+`
+  if (brushPass(name)) return shared+`
     struct Dab {
       @builtin(position) clip:vec4f, @location(0) local:vec2f,
       @location(1) shape:vec3f, @location(2) tint:vec3f,
+      @location(3) path:vec4f,
     }
     @vertex fn vs(@builtin(vertex_index) i:u32, @location(0) mark:vec4f, @location(1) dye:vec4f)->Dab {
       let st=vec2f(f32(i&1u),f32(i>>1u))*2.6-vec2f(1.3);
       ${brushPosition}
-      return Dab(vec4f(uv*vec2f(2.,-2.)+vec2f(-1.,1.),0.,1.),st,vec3f(mark.zw,seed),dye.yzw);
+      return Dab(vec4f(uv*vec2f(2.,-2.)+vec2f(-1.,1.),0.,1.),st,vec3f(mark.zw,seed),dye.yzw,vec4f(uv,along));
     }
-    @fragment fn fs(d:Dab)->@location(0) vec4f {return stroke(d.local,d.shape.xy,d.shape.z,d.tint);}`;
+    @fragment fn fs(d:Dab)->@location(0) vec4f {return ${name}(d.local,d.shape.xy,d.shape.z,d.tint,d.path);}`;
   return shared+`
     struct Surface { @builtin(position) clip:vec4f, @location(0) uv:vec2f, }
     @vertex fn vs(@builtin(vertex_index) i:u32)->Surface {
@@ -82,7 +86,7 @@ export async function webGPU(canvas,adapter,marks,onLost){
     const pipelines={};
     await Promise.all([...passes,'down'].map(async name=>{
       const module=device.createShaderModule({label:name,code:moduleSource(name)});
-      const stroke=name==='stroke';
+      const stroke=brushPass(name);
       const blend=stroke?{color:{srcFactor:'src-alpha',dstFactor:'one-minus-src-alpha'},alpha:{}}:undefined;
       pipelines[name]=await device.createRenderPipelineAsync({
         label:name,layout:pipelineLayout,primitive:{topology:stroke?'triangle-strip':'triangle-list'},
@@ -105,15 +109,14 @@ export async function webGPU(canvas,adapter,marks,onLost){
       const pass=cmd.beginRenderPass({colorAttachments:[{view,clearValue:[.258,.24,.24,1],loadOp:'clear',storeOp:'store'}]});
       pass.setPipeline(pipelines[name]);
       pass.setBindGroup(0,bindings);
-      if(name==='stroke'){
+      if(brushPass(name)){
         pass.setVertexBuffer(0,vertices);
         pass.draw(4,marks.length/8);
       }else pass.draw(3);
       pass.end();
     }
-    function bake(sheet,name){
+    function bake(sheet,name,previous){
       const cmd=device.createCommandEncoder();
-      let previous;
       for(let i=0;i<sheet.mipLevelCount;i++){
         const view=sheet.createView({baseMipLevel:i,mipLevelCount:1});
         layer(cmd,view,i?'down':name,group(blank,previous));
@@ -131,7 +134,9 @@ export async function webGPU(canvas,adapter,marks,onLost){
         ground=texture(canvas.width,canvas.height,7);
         wet=texture(canvas.width,canvas.height);
         main=wet.createView();
-        underpaint=group(atlas,bake(ground,'stroke'));
+        const coat=texture(...coatSize(canvas));
+        underpaint=group(atlas,bake(ground,'stroke',bake(coat,'coat')));
+        coat.destroy();
         finish=group(atlas,main);
       },
       draw(frame){
@@ -172,8 +177,8 @@ export function webGL(canvas, marks, onLost) {
       gl.attachShader(p,sh);
       gl.deleteShader(sh);
     }
-    const stroke=name==='stroke';
-    const vary=stroke?'out vec2 local; out vec3 shape; out vec3 tint;':'out vec2 uv;';
+    const stroke=brushPass(name);
+    const vary=stroke?'out vec2 local; out vec3 shape; out vec3 tint; out vec4 path;':'out vec2 uv;';
     attach(gl.VERTEX_SHADER,vary+(stroke?`
       layout(location=0) in vec4 mark;
       layout(location=1) in vec4 dye;
@@ -181,7 +186,7 @@ export function webGL(canvas, marks, onLost) {
         vec2 st=vec2(gl_VertexID&1,gl_VertexID>>1)*2.6-1.3;
         ${glsl(brushPosition)}
         gl_Position=vec4(uv*2.-1.,0.,1.);
-        local=st; shape=vec3(mark.zw,seed); tint=dye.yzw;
+        local=st; shape=vec3(mark.zw,seed); tint=dye.yzw; path=vec4(uv,along);
       }`:`
       void main(){
         uv=vec2(gl_VertexID&1,gl_VertexID>>1)*2.;
@@ -194,7 +199,7 @@ export function webGL(canvas, marks, onLost) {
       vec4 mirror(vec2 q){return texture(source,q);}
       vec4 wash(vec2 q,float level){return textureLod(source,q,level);}
       ${glsl(shaders.shared+shaders.common+shaders[name])}
-      void main(){color=${stroke?'stroke(local,shape.xy,shape.z,tint)':name+'(uv)'};}`);
+      void main(){color=${name}${stroke?'(local,shape.xy,shape.z,tint,path)':'(uv)'};}`);
     gl.linkProgram(p);
     if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
     gl.useProgram(p);
@@ -237,14 +242,23 @@ export function webGL(canvas, marks, onLost) {
     resize(frame){
       ground?.free(); wet?.free();
       const {width:w,height:h}=canvas;
-      gl.viewport(0,0,w,h);
-      ground=layer(w,h,7);
+      const size=coatSize(canvas);
+      const coat=layer(...size,1);
+      gl.viewport(0,0,...size);
       gl.clearColor(.258,.24,.24,1);
       gl.clear(gl.COLOR_BUFFER_BIT);
-      use.stroke(frame);
+      use.coat(frame);
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,marks.length/8);
+      ground=layer(w,h,7);
+      gl.viewport(0,0,w,h);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      bind(coat.texture);
+      use.stroke(frame);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,marks.length/8);
+      bind(ground.texture);
+      coat.free();
       gl.disable(gl.BLEND);
       gl.generateMipmap(tex);
       wet=layer(w,h,1);
