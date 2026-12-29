@@ -2,19 +2,27 @@
 // Local coordinates are measured in half-lengths and half-widths. Every
 // loaded brush follows its own bowed path with an uneven, split tip.
 fn stroke(st:vec2f,extent:vec2f,seed:f32,rgb:vec3f)->vec4f {
-  // Broad, blunt knife deposits: a flat face, an uneven skirt and a little
-  // displaced paint at the lifted edge. No comb running through the grey.
+  // Heavy acrylic: the brush flattens a load of paint, then lifts, leaving
+  // a broken bead. Measure the bevel in painting units even on wide marks.
   if (extent.y > .46*extent.x && rgb.b-rgb.r < .068) {
-    let q:vec2f = st*extent+vec2f(seed);
-    let pool:f32 = noise(st*2.3+vec2f(seed))-.5;
-    let scrape:f32 = noise(q*.095)-.5;
-    let d:vec2f = abs(st+vec2f(.19*st.y,.06*st.x));
-    let edge:f32 = max(d.x,d.y)+.24*min(d.x,d.y)+.34*pool+.13*scrape;
-    let tooth:f32 = noise(q*.51)-.5;
-    let mask:f32 = 1.-smoothstep(.81,.97,edge+.08*tooth);
-    let rim:f32 = 1.-smoothstep(.0,.055,abs(edge-.84));
-    let tone:f32 = .052*pool+.034*scrape+.032*rim+.029*tooth;
-    return vec4f(rgb+vec3f(tone),mask*(.64+.24*pool));
+    let sweep:f32 = st.y+.12*sin(seed)*st.x*st.x+.055*st.x*st.y;
+    let q:vec2f = vec2f(st.x,sweep)*extent+vec2f(seed);
+    let drag:f32 = noise(q*vec2f(.012,.17))-.5;
+    let groove:vec2f = q*vec2f(.036,.59)+vec2f(0.,drag*.72);
+    let hair:f32 = noise(groove)-noise(groove+vec2f(0.,.81));
+    let fleck:f32 = noise(q*.48)-.5;
+    let rough:f32 = noise(q*.096)-.5;
+    let bend:f32 = noise(st*2.1+vec2f(seed))-.5;
+    let end:f32 = abs(st.x+.3*sweep*sin(seed*3.))+.29*sweep*sweep+.08*drag+.024*hair;
+    let side:f32 = abs(sweep)*1.12+.19*st.x*st.x+.036*drag;
+    let edge:f32 = min((1.06-end+.24*bend)*extent.x,(.96-side+.17*bend)*extent.y)+4.6*rough+1.8*fleck;
+    let mask:f32 = smoothstep(-1.8,1.2,edge);
+    let bead:f32 = (.72+.62*rough+.44*drag)*(.52+.48*abs(st.x));
+    let lip:f32 = bell((edge-1.7)/1.38)-.58*bell((edge+.45)/1.25);
+    // Press into the previous coat at one end, lift cleanly at the other.
+    let lift:f32 = smoothstep(-.92,.32,st.x+.42*bend+.18*drag);
+    let tone:f32 = .025*drag+.045*hair+.018*fleck+.015*rough+.098*bead*lip*lift;
+    return vec4f(rgb+vec3f(tone),mask*(.28+.65*lift+.07*drag));
   }
   let x:f32 = st.x;
   let bow:f32 = sin(17.31*seed)*.12;

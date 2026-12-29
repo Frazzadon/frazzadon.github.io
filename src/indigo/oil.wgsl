@@ -84,7 +84,7 @@ fn varnish(uv:vec2f)->vec4f {
   let weft:f32 = sin(2.46*cloth.y-.14*cloth.x+2.*yarn+.78*grain);
   let thread:f32 = .046*warp*weft+.019*weft;
   let relief:f32 = 1.-.57*grey;
-  col += vec3f(.045*grain+thread*(1.-.32*grey)+relief*(lip+.028*pull.a+.029*pull.b));
+  col += vec3f(.045*grain*(1.-.48*grey)+thread*(1.-.82*grey)+relief*(lip+.028*pull.a+.029*pull.b));
   col += vec3f(.019,.002,-.018)*pull.x*relief;
   return vec4f(col,1.);
 }
