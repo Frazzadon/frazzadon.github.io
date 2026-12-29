@@ -73,8 +73,8 @@ fn varnish(uv:vec2f)->vec4f {
   let comb:vec4f = mirror(q+px*vec2f(8.,-2.)*(pull.y+.42));
   let weight:f32 = .32+.55*abs(pull.g);
   var col:vec3f = mix(mainColor.rgb,ink.rgb,.64);
-  let grey:f32 = (1.-smoothstep(.015,.075,ink.b-ink.r))*(1.-smoothstep(.45,.68,ink.g));
-  col += (ink.rgb-(high.rgb+low.rgb)*.5)*(.35-.59*grey);
+  let grey:f32 = (1.-smoothstep(.015,.105,ink.b-ink.r))*(1.-smoothstep(.31,.74,ink.g));
+  col += (ink.rgb-(high.rgb+low.rgb)*.5)*(.35-.32*grey);
   col = mix(col,comb.rgb,weight*(.27*spread));
   let lip:f32 = dot(low-high,vec4f(.115,.116,.105,.32));
   // A stationary, slightly uneven linen weave under the moving pigment.
@@ -83,8 +83,8 @@ fn varnish(uv:vec2f)->vec4f {
   let warp:f32 = sin(2.63*cloth.x+.07*cloth.y+3.*yarn+.54*grain);
   let weft:f32 = sin(2.46*cloth.y-.14*cloth.x+2.*yarn+.78*grain);
   let thread:f32 = .046*warp*weft+.019*weft;
-  let relief:f32 = 1.-.78*grey;
-  col += vec3f(.045*grain+thread*(1.-.5*grey)+relief*(lip+.028*pull.a+.029*pull.b));
+  let relief:f32 = 1.-.57*grey;
+  col += vec3f(.045*grain+thread*(1.-.32*grey)+relief*(lip+.028*pull.a+.029*pull.b));
   col += vec3f(.019,.002,-.018)*pull.x*relief;
   return vec4f(col,1.);
 }

@@ -63,7 +63,7 @@ def layer(count, length, radius, blur, contrast):
     ground = smooth(distance/390)
     # Carry broad pools of colour over the boundary instead of repeating
     # individual light and dark flecks from the last row of the painting.
-    pool = smooth(distance/74)
+    pool = smooth(distance/195)
     color += (base[v,u]-color)*pool[:,None]
     waves = np.sin(x*.009+y*.012)+np.sin(.012*y-.005*x)+np.cos(.017*y+.01*x)
     tone = 67 + 6*waves + rng.normal(0, 5, count)
@@ -84,15 +84,18 @@ def layer(count, length, radius, blur, contrast):
     # Lay neutral pigment with the flat of the blade. Thin out the detail
     # layers progressively across the join, keeping the blue wake intact.
     neutral = 1-smooth((color[:,2]-color[:,0]-4)/13)
-    grey = neutral*np.maximum(pool, 1-smooth((color[:,1]-110)/57))
+    # Use the surrounding paint as well as the individual stroke so that
+    # dry marks gradually become sparser across the ivory/grey boundary.
+    light = .46*color[:,1] + .54*base[v,u,1]
+    grey = neutral*(1-smooth((light-76)/108)*(1-pool))
     blade = knife.random(count)<grey
     tangent[blade] = knife.uniform(-np.pi/2, np.pi/2, blade.sum())
     major[blade] *= 1.24
     minor[blade] = major[blade]*knife.uniform(.48,.92,blade.sum())
     keep = np.ones(count, dtype=bool)
     if length <= 42:
-        density = {42:.28, 21:.055, 10:.015, 4.8:.005}[length]
-        keep = ~blade | (knife.random(count)<density*(1-pool))
+        density = {42:.54, 21:.14, 10:.036, 4.8:.008}[length]
+        keep = ~blade | (knife.random(count)<density*(1-.68*ground))
     marks = np.empty((count, 12), dtype='uint8')
     marks[:,:8].view('<i2')[:] = np.rint(np.stack([x,y,major,minor],axis=1)*8)
     marks[:,8] = np.rint((tangent % np.pi)*255/np.pi)

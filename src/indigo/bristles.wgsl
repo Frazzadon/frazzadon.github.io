@@ -10,10 +10,11 @@ fn stroke(st:vec2f,extent:vec2f,seed:f32,rgb:vec3f)->vec4f {
     let scrape:f32 = noise(q*.095)-.5;
     let d:vec2f = abs(st+vec2f(.19*st.y,.06*st.x));
     let edge:f32 = max(d.x,d.y)+.24*min(d.x,d.y)+.34*pool+.13*scrape;
-    let mask:f32 = 1.-smoothstep(.71,1.02,edge);
-    let rim:f32 = 1.-smoothstep(.0,.065,abs(edge-.86));
-    let tone:f32 = .052*pool+.018*scrape+.022*rim;
-    return vec4f(rgb+vec3f(tone),mask*(.56+.24*pool));
+    let tooth:f32 = noise(q*.51)-.5;
+    let mask:f32 = 1.-smoothstep(.81,.97,edge+.08*tooth);
+    let rim:f32 = 1.-smoothstep(.0,.055,abs(edge-.84));
+    let tone:f32 = .052*pool+.034*scrape+.032*rim+.029*tooth;
+    return vec4f(rgb+vec3f(tone),mask*(.64+.24*pool));
   }
   let x:f32 = st.x;
   let bow:f32 = sin(17.31*seed)*.12;
@@ -31,5 +32,8 @@ fn stroke(st:vec2f,extent:vec2f,seed:f32,rgb:vec3f)->vec4f {
   let load:f32 = clamp(.87+.64*ridges+.09*sin(seed*19.),.21,.98);
   let dry:f32 = noise(vec2f(st.x*extent.x*.38+seed,hair*1.37));
   let tone:f32 = (.17*ridges+.03*lip+.029*sin(2.4*hair+seed)+.12*(dry-.5))*(.46+rgb.g);
-  return vec4f(rgb+vec3f(tone),coverage*load);
+  // A lightly loaded ivory brush skips over the weave in broken bands.
+  let ivory:f32 = smoothstep(.32,.7,rgb.g)*(1.-smoothstep(.02,.11,rgb.b-rgb.r));
+  let contact:f32 = smoothstep(.24,.49,dry+.61*ridges-.15*edge);
+  return vec4f(rgb+vec3f(tone),coverage*load*mix(1.,contact,ivory*.89));
 }
