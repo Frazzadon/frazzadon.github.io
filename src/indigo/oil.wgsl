@@ -83,17 +83,12 @@ fn varnish(uv:vec2f)->vec4f {
   let warp:f32 = sin(2.63*cloth.x+.07*cloth.y+3.*yarn+.54*grain);
   let weft:f32 = sin(2.46*cloth.y-.14*cloth.x+2.*yarn+.78*grain);
   let thread:f32 = .046*warp*weft+.019*weft;
-  // Warm stone grey in the photographed acrylic. Lift the middle values
-  // while letting the blue scumbles and the dry ivory show through.
-  let stone:f32 = (1.-smoothstep(.008,.073,ink.b-ink.g))*smoothstep(.055,.17,ink.g)*(1.-smoothstep(.42,.76,ink.g));
-  let value:f32 = .245+.85*col.g;
-  let taupe:vec3f = vec3f(value)+vec3f(.032,0.,-.036)+.24*(col-vec3f(col.g));
-  col = mix(col,taupe,stone);
-  // Small deposits catch light on the upper edge of the canvas tooth.
+  // Small deposits catch light on the charcoal ground.
+  let charcoal:f32 = (1.-smoothstep(.008,.073,ink.b-ink.g))*smoothstep(.055,.17,ink.g)*(1.-smoothstep(.42,.76,ink.g));
   let lump:vec2f = cloth*.31+vec2f(yarn);
   let flecks:f32 = smoothstep(.69,.96,noise(lump))-smoothstep(.69,.96,noise(lump-vec2f(.22,.42)));
   let relief:f32 = 1.-.35*grey;
-  col += vec3f(.045*grain+thread*(1.-.54*grey)+relief*(lip+.028*pull.a+.029*pull.b)+.074*stone*flecks);
+  col += vec3f(.045*grain+thread*(1.-.54*grey)+relief*(lip+.028*pull.a+.029*pull.b)+.074*charcoal*flecks);
   col += vec3f(.019,.002,-.018)*pull.x*relief;
   return vec4f(col,1.);
 }
