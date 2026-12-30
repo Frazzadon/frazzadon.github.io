@@ -23,7 +23,21 @@ export function decode(buffer) {
     marks[j+4]=bytes.getUint8(i+8)*Math.PI/255;
     for (let c=0;c<3;c++) marks[j+5+c]=bytes.getUint8(i+9+c)/255;
   }
-  return marks;
+  // Continue the lower palette beneath the original strokes. Shift and
+  // turn each new dab as it recedes, breaking up repeated silhouettes.
+  const extension = [];
+  for (let i=0; i<marks.length; i+=8) {
+    const [x,y,length,radius,angle,r,g,b] = marks.subarray(i,i+8);
+    const depth = 1177-y;
+    if (depth<0 || depth>420) continue;
+    const turn = Math.sin(x*.037+y*.061);
+    extension.push(x+depth*(.24*turn-.27),1177+depth*1.3,
+      length*1.25,radius*1.3,angle+.37*turn,r,g,b);
+  }
+  const field = new Float32Array(extension.length+marks.length);
+  field.set(extension);
+  field.set(marks,extension.length);
+  return field;
 }
 
 const brushPosition = `

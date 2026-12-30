@@ -30,11 +30,12 @@ function resize() {
 
   // Look through a window in the extended field, keeping one scale on both
   // axes. Reveal sky on tall screens, more of the trailing edge on wide ones.
-  const aspect = width/height;
+  const screenHeight = painting.parentElement.getBoundingClientRect().height;
+  const aspect = width/screenHeight;
   const h = Math.min(1850, 2730/aspect, 1177*Math.max(1,(1568/1177/aspect)**.43));
   const w = aspect*h;
   const left = w<1568 ? (1568-w)*.275 : (1568-w)*.4;
-  frame.set([left,1177-h,w,h],4);
+  frame.set([left,1177-h,w,h*height/screenHeight],4);
   frame.set([canvas.width,canvas.height,0,1],16);
   painting.parentElement.style.setProperty('--comet-x', `${Math.max(.08,(336-left)/w)*100}%`);
   artist.resize(frame);

@@ -116,11 +116,12 @@ h2,
 }
 .hero {
   height: 100vh;
-  height: 100svh;
+  height: 100dvh;
+  --blend: clamp(88px, 16svh, 180px);
+  margin-bottom: var(--blend);
   min-height: 440px;
   position: relative;
   isolation: isolate;
-  overflow: hidden;
   color: white;
 }
 .painting,
@@ -132,8 +133,8 @@ h2,
 }
 .painting {
   background: radial-gradient(ellipse at 42% 78%, #16142c 12%, #2d2956 36%, #5e5956 66%, #393639);
-  /* Reveal the painted page background beneath Indigo's lower edge. */
-  --blend: clamp(88px, 16svh, 180px);
+  /* Only fade the continuation below the first screen. */
+  height: calc(100% + var(--blend));
   mask-image: linear-gradient(to top, transparent, #0002 calc(var(--blend) * .22), #000d calc(var(--blend) * .78), #000 var(--blend));
 }
 .painting canvas:not([data-renderer]) {
