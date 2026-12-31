@@ -1,15 +1,15 @@
 # /// script
 # dependencies = ["fonttools", "brotli", "shapely", "pillow"]
 # ///
-"""Run with `uv run tools/handwriting.py` to update the letters and specimen.
+"""Run with `uv run tools/handwriting.py` to update the letters, digits and specimen.
 
-Keep punctuation, digits and contextual substitutions from the existing WOFF2.
-Each row is a letter, its baseline on the sample sheet, and SVG pen strokes.
+Keep punctuation and contextual substitutions from the existing WOFF2.
+Each row is a character, its baseline on the sample sheet, and SVG pen strokes.
 """
 from io import BytesIO
 from math import sin
 from pathlib import Path
-from string import ascii_letters
+from string import ascii_letters, digits
 
 from fontTools.pens.basePen import BasePen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
@@ -24,6 +24,16 @@ PUBLIC = Path(__file__).resolve().parents[1] / 'public'
 FONT = PUBLIC / 'fraser-notes.woff2'
 
 STROKES = '''
+1 700 M106 604C107 632 102 684 110 699
+2 705 M202 600C244 597 251 628 235 665C225 688 213 690 206 680C200 666 211 661 222 669Q240 681 243 706
+3 710 M340 600C360 605 390 598 404 601Q404 608 355 654C392 632 405 654 372 679Q337 705 338 712L343 711
+4 700 M500 699C494 675 509 613 508 587C493 612 457 646 457 656C462 660 519 639 541 642
+5 860 M131 757Q129 752 100 750L89 812C116 788 143 797 133 821C129 838 109 857 92 860
+6 854 M235 754C232 743 207 766 201 799L193 834C190 856 209 858 224 849C235 841 246 824 241 819C234 812 209 832 208 845
+7 851 M334 756C351 763 401 740 408 747C413 755 376 816 357 833Q345 845 343 851
+8 845 M536 746C537 723 489 761 492 778C494 791 550 780 542 799C538 810 497 846 491 845C486 831 535 770 539 737Q537 717 515 744
+9 1018 M141 907C130 888 95 910 101 938C103 956 128 929 134 896C128 934 128 977 121 1018
+0 993 M271 903C260 873 208 933 209 977C208 1012 260 981 283 936C297 907 259 876 229 929
 A 919 M135 918Q144 899 152 875Q156 864 159 878Q162 892 161 918M140 896L161 897
 B 740 M379 700Q376 717 377 739M377 705C387 685 399 713 377 723C390 719 386 742 377 740
 C 738 M287 708C283 700 269 716 266 729Q265 741 282 732
@@ -116,6 +126,8 @@ def letter(key, baseline, path):
         target = 685
     elif ch in 'ij':
         target = 535
+    elif ch.isdigit():
+        target = 620
     scale = target / height
     width_scale = min(scale, 22 if ch.islower() else 18)
     alt = '.' in key
@@ -147,7 +159,7 @@ def letter(key, baseline, path):
     # Allow sweeping descenders to extend below the preceding letter.
     if ch in 'jgfy':
         xmin = min(point(x,y)[0] for x,y in points if y <= baseline) - 20
-    pad = 34 if ch.isupper() else 23
+    pad = 68 if ch == '1' else 34 if ch.isupper() or ch.isdigit() else 23
     glyph = TTGlyphPen(None)
     for piece in getattr(shape, 'geoms', [shape]):
         poly = orient(piece, -1)
@@ -193,7 +205,7 @@ if __name__ == '__main__':
         key, baseline, path = row.split(' ',2)
         samples[key] = int(baseline), path
     font = TTFont(FONT, recalcTimestamp=False)
-    for ch in ascii_letters:
+    for ch in ascii_letters + digits:
         base = font.getBestCmap()[ord(ch)]
         for name in font.getGlyphOrder():
             if name == base or name.startswith(base+'.'):
@@ -204,7 +216,7 @@ if __name__ == '__main__':
                 font['hmtx'][name] = metrics
     font['OS/2'].sxHeight = 365
     font['OS/2'].sCapHeight = 730
-    font['head'].fontRevision = 1.09
+    font['head'].fontRevision = 1.10
     output = BytesIO()
     font.save(output)
     FONT.write_bytes(output.getvalue())
